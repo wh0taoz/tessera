@@ -1,0 +1,16 @@
+while loop, modulo, variable declared inside a loop
+
+def gcd(int a, int b) -> int {
+    int x = a;
+    int y = b;
+    while (y != 0) {
+        int t = y;
+        y = x % y;
+        x = t;
+    }
+    return x;
+}
+
+def main() -> int {
+    return gcd(48, 18);
+}

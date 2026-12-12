@@ -1,0 +1,10 @@
+def add(int x, int y) -> int {
+    #return missing here
+    x + y;
+}
+
+def main() -> int {
+    int n = 5;
+    int m = 7;
+    return add(m, n);
+}

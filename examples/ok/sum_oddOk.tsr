@@ -1,0 +1,19 @@
+#for loop with break and continue
+
+def sum_odd_until(int limit) -> int {
+    int total = 0;
+    for (int i = 1; i <= 100; i = i + 1) {
+        if (i > limit) {
+            break;
+        }
+        if (i % 2 == 0) {
+            continue;
+        }
+        total = total + i;
+    }
+    return total;
+}
+
+def main() -> int {
+    return sum_odd_until(9);
+}

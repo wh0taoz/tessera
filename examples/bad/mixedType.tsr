@@ -1,0 +1,10 @@
+def add(int x, int y) -> int {
+    return x + y;
+}
+
+def main() -> int {
+    #float declared as int
+    int n = 5.5; 
+    int m = 7;
+    return add(m, n);
+}

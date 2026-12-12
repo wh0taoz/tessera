@@ -1,0 +1,21 @@
+#while (True), break, if/elif/else, integer division
+
+def collatz_steps(int start) -> int {
+    int n = start;
+    int steps = 0;
+    while (True) {
+        if (n == 1) {
+            break;
+        } elif (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps = steps + 1;
+    }
+    return steps;
+}
+
+def main() -> int {
+    return collatz_steps(6);
+}

@@ -1,0 +1,20 @@
+# Floats, constants and conversions.
+const float PI = 3.14159;
+const int SIDES = 4;
+
+def circle_area(float r) -> float {
+    return PI * r * r;
+}
+
+def square_area(int side) -> int {
+    return side * side;
+}
+
+def main() -> int {
+    const float radius = 2.0;
+    float total = circle_area(radius);
+    #attempting to change the value of a const
+    SIDES = 5;
+    total = total + float(SIDES);
+    return int(total);
+}
