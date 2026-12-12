@@ -1,0 +1,13 @@
+#global const, float, explicit conversions
+
+const int COUNT = 4;
+
+def average(int a, int b, int c, int d) -> float {
+    float sum = float(a + b + c + d);
+    return sum / float(COUNT);
+}
+
+def main() -> int {
+    float avg = average(1, 2, 3, 4);
+    return int(avg * 10.0);
+}

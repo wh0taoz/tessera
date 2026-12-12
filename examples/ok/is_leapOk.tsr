@@ -1,0 +1,16 @@
+#bool variables and and/or/not
+
+def is_leap(int year) -> bool {
+    bool div4 = year % 4 == 0;
+    bool div100 = year % 100 == 0;
+    bool div400 = year % 400 == 0;
+    return div400 or (div4 and not div100);
+}
+
+def main() -> int {
+    if (is_leap(2024)) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
