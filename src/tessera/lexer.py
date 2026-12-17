@@ -118,4 +118,4 @@ class Lexer:
 if __name__ == "__main__":
     source = Path(sys.argv[1]).read_text(encoding="utf-8")
     for t in Lexer(source).tokenize():
-        print(f"{t.line}:{t.column}\t{t.kind.name:<10} {t.text!r}")
+        print(f"{t.line}:{t.column}\t{t.kind.name:<10} {t.text!r}") 
