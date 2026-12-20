@@ -1,4 +1,4 @@
-#first
+# first
 
 FIRST(type) = { INT_KW, FLOAT_KW, BOOL_KW, VOID_KW }
 FIRST(param) = { INT_KW, FLOAT_KW, BOOL_KW, VOID_KW }
@@ -32,8 +32,8 @@ FIRST(breakStmt) = { BREAK }
 FIRST(continueStmt) = { CONTINUE }
 FIRST(exprStmt) = FIRST(expr)
 FIRST(stmt) = FIRST(varDecl) ∪ FIRST(assign) ∪ FIRST(ifStmt) ∪ FIRST(whileStmt) ∪ FIRST(forStmt)
-              ∪ FIRST(returnStmt) ∪ FIRST(breakStmt) ∪ FIRST(continueStmt) ∪ FIRST(exprStmt)
-            = { IF, WHILE, FOR, RETURN, BREAK, CONTINUE,
+              ∪ FIRST(constDec1) ∪ FIRST(returnStmt) ∪ FIRST(breakStmt) ∪ FIRST(continueStmt) ∪ FIRST(exprStmt)
+            = { CONST, IF, WHILE, FOR, RETURN, BREAK, CONTINUE,
                 NOT, MINUS, INT_LIT, FLOAT_LIT, TRUE, FALSE, HOLE, IDENT, LPAREN, INT_KW, FLOAT_KW, BOOL_KW, VOID_KW }
 
 FIRST(block) = { LCURLY }
@@ -42,18 +42,18 @@ FIRST(constDecl) = { CONST }
 FIRST(topDecl) = FIRST(funcDef) ∪ FIRST(constDecl) = { DEF, CONST }
 FIRST(program) = FIRST(topDecl) ∪ { EOF } = { DEF, CONST, EOF }
 
-#follow
+# follow
 
 FOLLOW(program) = { }   (početni simbol, posle njega nema ničega)
 FOLLOW(topDecl) = FIRST(topDecl) ∪ { EOF } = { DEF, CONST, EOF }
 FOLLOW(funcDef) = FOLLOW(topDecl) = { DEF, CONST, EOF }
-FOLLOW(constDecl) = FOLLOW(topDecl) = { DEF, CONST, EOF }
+FOLLOW(constDecl) = FOLLOW(topDecl) ∪ FOLLOW(stmt) = { DEF, CONST, EOF } ∪ FOLLOW(stmt)
 FOLLOW(params) = { RPAREN }
 FOLLOW(param) = { COMMA } ∪ FOLLOW(params) = { COMMA, RPAREN }
 FOLLOW(type) = { IDENT } ∪ FIRST(block) ∪ { LPAREN } = { IDENT, LCURLY, LPAREN }
 
 FOLLOW(stmt) = FIRST(stmt) ∪ { RCURLY }
-             = { IF, WHILE, FOR, RETURN, BREAK, CONTINUE,
+             = { CONST, IF, WHILE, FOR, RETURN, BREAK, CONTINUE,
                  NOT, MINUS, INT_LIT, FLOAT_LIT, TRUE, FALSE, HOLE, IDENT, LPAREN, INT_KW, FLOAT_KW, BOOL_KW, VOID_KW,
                  RCURLY }
 FOLLOW(ifStmt) = FOLLOW(stmt)
@@ -86,7 +86,7 @@ FOLLOW(unary) = { MUL, DIV, MOD } ∪ FOLLOW(term)
               = { MUL, DIV, MOD, PLUS, MINUS, EQ_EQ, NOT_EQ, LT, LT_EQ, GT, GT_EQ, AND, OR, SEMI, RPAREN, COMMA }
 FOLLOW(primary) = FOLLOW(unary)
 
-#ll1
+# LL(1)
 
 Provera 1: alternative (|), FIRST skupovi opcija ne smeju da se seku
 
@@ -101,7 +101,7 @@ primary:  INT_LIT | FLOAT_LIT | TRUE | FALSE | HOLE | IDENT | FIRST(type) | LPAR
 additive: ( PLUS | MINUS ) su različiti tokeni   → OK
 term:     ( MUL | DIV | MOD ) su različiti tokeni   → OK
 
-stmt:     IF, WHILE, FOR, RETURN, BREAK, CONTINUE se ne pojavljuju nigde drugde, i
+stmt:     CONST, IF, WHILE, FOR, RETURN, BREAK, CONTINUE se ne pojavljuju nigde drugde, i
           FIRST(varDecl) ∩ FIRST(assign) = ∅, ali:
           FIRST(assign)  ∩ FIRST(exprStmt) = { IDENT }                              → KONFLIKT
           FIRST(varDecl) ∩ FIRST(exprStmt) = { INT_KW, FLOAT_KW, BOOL_KW, VOID_KW } → KONFLIKT
