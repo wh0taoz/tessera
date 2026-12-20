@@ -1,4 +1,4 @@
-while loop, modulo, variable declared inside a loop
+#while loop, modulo, variable declared inside a loop
 
 def gcd(int a, int b) -> int {
     int x = a;
