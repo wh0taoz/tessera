@@ -8,8 +8,11 @@ terminala ucitao nas fajl umesto svog i program bi pukao
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Optional, Union
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Optional, Union
+
+if TYPE_CHECKING:   # samo za anotacije, da ne bi doslo do kruznog importa
+    from tessera.symbols import Symbol
 
 
 
@@ -55,9 +58,14 @@ class Literal(Expr):
         return visitor.visit_literal(self)
 
 
+# symbol u Variable, Call i Assign je u pocetku None. Resolver (faza 5) ga
+# popuni deklaracijom na koju se ime odnosi, pa type checker ne mora ponovo da
+# trazi imena po opsezima. compare=False: ne ucestvuje u poredjenju cvorova.
+
 @dataclass
 class Variable(Expr):
     name: str
+    symbol: Optional[Symbol] = field(default=None, kw_only=True, compare=False, repr=False)
 
     def accept(self, visitor):
         return visitor.visit_variable(self)
@@ -86,6 +94,7 @@ class Binary(Expr):
 class Call(Expr):
     name: str
     args: list[Expr]
+    symbol: Optional[Symbol] = field(default=None, kw_only=True, compare=False, repr=False)
 
     def accept(self, visitor):
         return visitor.visit_call(self)
@@ -151,6 +160,7 @@ class ConstDecl(Stmt):
 class Assign(Stmt):
     name: str
     value: Expr
+    symbol: Optional[Symbol] = field(default=None, kw_only=True, compare=False, repr=False)
 
     def accept(self, visitor):
         return visitor.visit_assign(self)
