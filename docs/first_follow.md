@@ -32,7 +32,7 @@ FIRST(breakStmt) = { BREAK }
 FIRST(continueStmt) = { CONTINUE }
 FIRST(exprStmt) = FIRST(expr)
 FIRST(stmt) = FIRST(varDecl) ∪ FIRST(assign) ∪ FIRST(ifStmt) ∪ FIRST(whileStmt) ∪ FIRST(forStmt)
-              ∪ FIRST(constDec1) ∪ FIRST(returnStmt) ∪ FIRST(breakStmt) ∪ FIRST(continueStmt) ∪ FIRST(exprStmt)
+              ∪ FIRST(constDecl) ∪ FIRST(returnStmt) ∪ FIRST(breakStmt) ∪ FIRST(continueStmt) ∪ FIRST(exprStmt)
             = { CONST, IF, WHILE, FOR, RETURN, BREAK, CONTINUE,
                 NOT, MINUS, INT_LIT, FLOAT_LIT, TRUE, FALSE, HOLE, IDENT, LPAREN, INT_KW, FLOAT_KW, BOOL_KW, VOID_KW }
 

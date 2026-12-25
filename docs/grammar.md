@@ -28,7 +28,7 @@ param       → type IDENT
 type        → INT_KW | FLOAT_KW | BOOL_KW | VOID_KW
 
 block       → LCURLY { stmt } RCURLY
-stmt        → varDecl | assign | ifStmt | whileStmt | forStmt
+stmt        → varDecl | constDecl | assign | ifStmt | whileStmt | forStmt
             | returnStmt | breakStmt | continueStmt | exprStmt
 varDecl     → type IDENT EQ expr SEMI
 assign      → assignExpr SEMI
@@ -76,18 +76,18 @@ Nivo    Operatori	                                Asocijativnost	    Neterminal
 
 Imena i opsezi
 1. Blok { ... } otvara novi opseg. Unutrašnji blokovi vide imena iz spoljašnjih.
-2. Ime ne sme biti deklarisano dvaput u istom bloku. Unutrašnji blok sme da zakloni ime iz spoljašnjeg.
+2. Ime ne sme biti deklarisano dvaput u istom bloku. Unutrašnji blok sme da zakloni ime iz spoljašnjeg. Parametri su u istom opsegu kao telo funkcije, pa telo ne sme ponovo da ih deklariše. Funkcije i globalne konstante dele globalni opseg.
 3. Ime mora biti deklarisano pre upotrebe, osim funkcija: funkcije mogu da se pozivaju bez obzira na redosled definisanja, pa i rekurzivno.
 4. Promenljiva iz for (int i = 0) vidljiva je samo unutar petlje.
 5. Dve funkcije ne smeju imati isto ime.
 
 Konstante
 6. const mora imati početnu vrednost, i ne sme se menjati nakon deklaracije.
-7. Početna vrednost globalne konstante je literal (bez poziva funkcija).
+7. Početna vrednost globalne konstante je literal, uz dozvoljen minus ispred broja (-1). Pozivi funkcija, drugi izrazi i rupe nisu dozvoljeni.
 
 Tipovi
-8. Nema implicitnih konverzija: int i float se ne mešaju (1 + 2.0 je greška). Eksplicitno: float(1) + 2.0.
-9. Operandi aritmetičkih operatora (+ - * /) su istog tipa, int ili float. % radi samo nad int.
+8. Nema implicitnih konverzija: int i float se ne mešaju (1 + 2.0 je greška). Eksplicitno: float(1) + 2.0. Jedine dozvoljene konverzije su int → float i float → int.
+9. Operandi aritmetičkih operatora (+ - * /) su istog tipa, int ili float. % radi samo nad int. Unarni minus radi nad int i float i ne menja tip.
 10. Operandi and, or, not su bool. Poređenja < <= > >= rade nad int/float (oba istog tipa), == i != rade i nad bool. Rezultat poređenja je uvek bool.
 11. Uslovi u if, elif i while (kao i u sredini for-a) moraju biti bool.
 12. Dodela i početna vrednost moraju odgovarati deklarisanom tipu.
@@ -96,9 +96,9 @@ Tipovi
 
 Tok izvršavanja
 15. return izraz; mora odgovarati povratnom tipu. U void funkciji piše se samo return;.
-16. Svaka putanja kroz funkciju koja nije void mora da završi sa return.
+16. Svaka putanja kroz funkciju koja nije void mora da završi sa return. Petlja se nikad ne računa kao siguran return, pa ni while (True).
 17. break i continue smeju da stoje samo unutar petlje.
 18. Program mora imati funkciju main bez parametara koja vraća int.
 
 Rupe
-19. Rupa ?ime može da stoji gde god može izraz. Njen očekivani tip određuje kontekst (deklarisani tip, povratni tip, bool za uslov, tip parametra...). Program sa rupama je legalan u analizi, ali se ne može izvršiti.
+19. Rupa ?ime može da stoji gde god može izraz. Njen očekivani tip određuje kontekst (deklarisani tip, povratni tip, bool za uslov, tip parametra...). Ako kontekst ne određuje tip (?a == ?b, ili ?; kao naredba), to je greška. Program sa rupama je legalan u analizi, ali se ne može izvršiti.
