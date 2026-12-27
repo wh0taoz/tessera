@@ -102,3 +102,12 @@ Tok izvršavanja
 
 Rupe
 19. Rupa ?ime može da stoji gde god može izraz. Njen očekivani tip određuje kontekst (deklarisani tip, povratni tip, bool za uslov, tip parametra...). Ako kontekst ne određuje tip (?a == ?b, ili ?; kao naredba), to je greška. Program sa rupama je legalan u analizi, ali se ne može izvršiti.
+
+Izvršavanje
+20. Izrazi i argumenti funkcije računaju se sleva nadesno.
+21. and i or ne računaju desni operand ako je rezultat već poznat.
+22. int / int odseca ka nuli (-7 / 2 je -3). a % b ima znak deljenika (-7 % 3 je -1).
+23. Deljenje nulom (int ili float) je greška u toku izvršavanja.
+24. int(x) iz float odseca ka nuli. Celi brojevi nemaju ograničenje veličine.
+25. Funkcija vidi globalne konstante i svoje lokalne promenljive, ne i promenljive pozivaoca.
+26. Dubina poziva je ograničena na 400. Evaluacija rupe je greška u toku izvršavanja.

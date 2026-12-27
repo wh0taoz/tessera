@@ -1,3 +1,5 @@
+# expect: 1
+
 #bool variables and and/or/not
 
 def is_leap(int year) -> bool {

@@ -1,3 +1,5 @@
+# expect: 16
+
 # Floats, constants and conversions.
 const float PI = 3.14159;
 const int SIDES = 4;

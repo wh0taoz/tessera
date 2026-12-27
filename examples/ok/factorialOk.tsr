@@ -1,3 +1,5 @@
+# expect: 120
+
 #recursive
 
 def factorial(int n) -> int {

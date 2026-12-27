@@ -1,3 +1,5 @@
+# expect: 4
+
 # Two holes in return statements: both must be ints (the return type).
 # A good guesser should pick different values for the two branches.
 def max(int a, int b) -> int {

@@ -1,3 +1,5 @@
+# expect: 25
+
 #for loop with break and continue
 
 def sum_odd_until(int limit) -> int {
