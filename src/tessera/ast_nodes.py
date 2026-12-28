@@ -120,6 +120,9 @@ class Grouping(Expr):
 @dataclass
 class Hole(Expr):
     name: str           # tekst tokena zajedno sa upitnikom, npr. "?h" ili samo "?"
+    # Imena koja se vide na mestu rupe, od unutrasnjeg opsega ka spoljasnjem.
+    # Popuni ih resolver, a ocekivani tip (resolved_type) popuni type checker.
+    visible: tuple[Symbol, ...] = field(default=(), kw_only=True, compare=False, repr=False)
 
     def accept(self, visitor):
         return visitor.visit_hole(self)

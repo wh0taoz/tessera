@@ -247,14 +247,7 @@ def test_types_are_not_checked_while_names_are_wrong():
     assert messages_in_main("int x = 1.0; y = 2;") == ["'y' is not declared"]
 
 
-# rupe se za sada propustaju, ali poznati deo izraza se i dalje proverava
-
-@pytest.mark.parametrize(
-    "body", ["int x = ?;", "f = ?a * f;", "if (?a < ?b) { }", "add(?, 1);", "b = not ?;"]
-)
-def test_holes_are_accepted(body):
-    assert messages_in_main(body) == []
-
+# rupe: ovde samo provera poznatog dela izraza, ostalo je u test_holes.py
 
 def test_known_operand_next_to_a_hole_is_checked():
     assert messages_in_main("b + ?;") == [

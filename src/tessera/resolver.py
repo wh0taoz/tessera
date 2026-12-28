@@ -4,7 +4,8 @@ Radi u dva prolaza:
   1. upise sve funkcije u globalni opseg, da bi mogle da se pozivaju pre
      definicije i rekurzivno (pravilo 3)
   2. obidje celo stablo redom: deklaracije upisuje u trenutni opseg, a za svaku
-     upotrebu imena trazi deklaraciju i pamti je u node.symbol
+     upotrebu imena trazi deklaraciju i pamti je u node.symbol. Za rupu pamti
+     sva imena koja se na tom mestu vide, u node.visible
 
 Greske se skupljaju u listu, da korisnik vidi sve odjednom, a ne samo prvu.
 Tipove ovde ne proveravamo, to radi type checker.
@@ -169,7 +170,8 @@ class Resolver(Visitor):
         node.inner.accept(self)
 
     def visit_hole(self, node):
-        pass
+        # Opseg se kasnije menja i zatvara, pa odmah pamtimo sta se ovde vidi.
+        node.visible = self.scope.visible()
 
 
 def resolve(program):
