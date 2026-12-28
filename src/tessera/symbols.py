@@ -50,3 +50,16 @@ class Scope:
                 return scope.symbols[name]
             scope = scope.parent
         return None
+
+    def visible(self):
+        """Svi simboli koji se odavde vide, od unutrasnjeg opsega ka spoljasnjem.
+
+        Zaklonjeno ime se ne pojavljuje: vazi samo najblizi simbol, kao u lookup.
+        """
+        found = {}
+        scope = self
+        while scope is not None:
+            for name, symbol in scope.symbols.items():
+                found.setdefault(name, symbol)
+            scope = scope.parent
+        return tuple(found.values())

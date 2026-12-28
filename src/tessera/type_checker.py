@@ -1,19 +1,32 @@
-"""Type checker: provera tipova i toka izvrsavanja (pravila 8-18 iz grammar.md)
+"""Type checker: provera tipova i toka izvrsavanja (pravila 8-19 iz grammar.md)
 
 Pokrece se posle resolvera, i to samo ako resolver nije nasao greske, jer se
 oslanja na polje symbol koje resolver popunjava.
 
 Metode za izraze vracaju tip izraza ("int", "float", "bool" ili "void") i
-upisuju ga u node.resolved_type. Vracaju None kad tip nije poznat: za rupu, ili
-kad je u izrazu vec prijavljena greska. Provere preskacu None, pa jedna greska
-ne pravi lanac novih.
+upisuju ga u node.resolved_type. Vracaju None kad tip nije poznat: kad
+zavisi samo od rupa, ili kad je u izrazu vec prijavljena greska. Provere
+preskacu None, pa jedna greska ne pravi lanac novih.
 
-Rupe se ovde samo propustaju, njihov ocekivani tip se odredjuje kasnije.
+Tip rupe odredjuje kontekst (pravilo 19). Izraz ciji tip zavisi samo od rupa,
+npr. ?a + ?b, je "otvoren". Cim kontekst odredi njegov tip, fill ga spusti do
+svake rupe u njemu. Ako kontekst ne odredjuje tip, to je greska. Zato u programu
+bez gresaka svaka rupa ima resolved_type.
 """
 import sys
 from pathlib import Path
 
-from tessera.ast_nodes import Block, FunctionDef, If, Return, Visitor
+from tessera.ast_nodes import (
+    Binary,
+    Block,
+    FunctionDef,
+    Grouping,
+    Hole,
+    If,
+    Return,
+    Unary,
+    Visitor,
+)
 from tessera.lexer import LexError
 from tessera.parser import ParseError, parse
 from tessera.resolver import resolve
@@ -40,6 +53,54 @@ def always_returns(stmt):
             and always_returns(stmt.else_branch)
         )
     return False
+
+
+def open_types(expr):
+    """Tipovi koje otvoren izraz moze da dobije, ili () ako izraz nije otvoren.
+
+    Izraz u kome je vec prijavljena greska nije otvoren, iako mu je tip None.
+    """
+    if expr.resolved_type is not None:
+        return ()
+    if isinstance(expr, Hole):
+        return VALUE_TYPES
+    if isinstance(expr, Grouping):
+        return open_types(expr.inner)
+    if isinstance(expr, Unary) and expr.op == "-" and open_types(expr.operand):
+        return NUMERIC
+    if (
+        isinstance(expr, Binary)
+        and expr.op in ("+", "-", "*", "/")
+        and open_types(expr.left)
+        and open_types(expr.right)
+    ):
+        return NUMERIC
+    return ()
+
+
+def children(expr):
+    """Delovi otvorenog izraza koji imaju isti tip kao i ceo izraz."""
+    if isinstance(expr, Grouping):
+        return [expr.inner]
+    if isinstance(expr, Unary):
+        return [expr.operand]
+    if isinstance(expr, Binary):
+        return [expr.left, expr.right]
+    return []
+
+
+def fill(expr, type_name):
+    """Upisi tip u otvoren izraz i u sve rupe u njemu."""
+    expr.resolved_type = type_name
+    for child in children(expr):
+        fill(child, type_name)
+
+
+def hole_names(expr):
+    """Imena rupa u otvorenom izrazu, sleva nadesno."""
+    if isinstance(expr, Hole):
+        return [expr.name]
+    return [name for child in children(expr) for name in hole_names(child)]
 
 
 class TypeChecker(Visitor):
@@ -72,8 +133,20 @@ class TypeChecker(Visitor):
         """Izraz mora imati tacno ocekivani tip (nema implicitnih konverzija)."""
         found = self.type_of(expr)
         # expected je void samo kad je los tip vec prijavljen kod deklaracije.
-        if found is not None and expected != "void" and found != expected:
+        if expected == "void":
+            return
+        possible = open_types(expr)
+        if expected in possible:
+            fill(expr, expected)
+        elif possible:
+            self.error(f"{description} must be {expected}, found {' or '.join(possible)}", expr)
+        elif found is not None and found != expected:
             self.error(f"{description} must be {expected}, found {found}", expr)
+
+    def undetermined(self, *exprs):
+        """Kontekst ne odredjuje tip rupa u ovim izrazima (pravilo 19)."""
+        names = [name for expr in exprs for name in hole_names(expr)]
+        self.error(f"cannot determine the type of {' and '.join(names)}", exprs[0])
 
     # nivo programa
     def visit_program(self, node):
@@ -159,6 +232,8 @@ class TypeChecker(Visitor):
 
     def visit_expr_stmt(self, node):
         self.type_of(node.expr)
+        if open_types(node.expr):
+            self.undetermined(node.expr)
 
     # izrazi
     def visit_literal(self, node):
@@ -172,16 +247,22 @@ class TypeChecker(Visitor):
         return self.type_of(node.inner)
 
     def visit_hole(self, node):
-        return None
+        return None   # tip upisuje fill, kad ga kontekst odredi
 
     def visit_unary(self, node):
         found = self.type_of(node.operand)
-        if found is None:
-            return None
+        possible = open_types(node.operand)
         if node.op == "not":
             allowed, wanted = ("bool",), "bool"
+            if "bool" in possible:
+                fill(node.operand, "bool")
+                return "bool"
+            if possible:
+                found = " or ".join(possible)
         else:
             allowed, wanted = NUMERIC, "int or float"
+        if found is None:
+            return None   # greska je vec prijavljena, ili je izraz otvoren
         if found not in allowed:
             self.error(f"operand of '{node.op}' must be {wanted}, found {found}", node)
             return None
@@ -206,9 +287,30 @@ class TypeChecker(Visitor):
         if any(t not in allowed for t in known) or len(set(known)) > 1:
             self.error(f"operands of '{node.op}' {wanted}, found {' and '.join(known)}", node)
             return None
-        if len(known) < 2:
-            return None
-        return result or known[0]
+
+        still_open = [e for e in (node.left, node.right) if open_types(e)]
+        if len(known) + len(still_open) < 2:
+            return None   # u jednom operandu je vec prijavljena greska
+
+        # Tip otvorenih operanada: jedini koji operator prima, ili tip drugog operanda.
+        if len(allowed) == 1:
+            operand_type = allowed[0]
+        elif known:
+            operand_type = known[0]
+        elif result is None:
+            return None   # ?a + ?b: tip odredjuje spoljasnji izraz
+        else:
+            self.undetermined(*still_open)   # ?a == ?b
+            return result
+
+        for operand in still_open:
+            possible = open_types(operand)
+            if operand_type not in possible:
+                found = " or ".join(possible)
+                self.error(f"operands of '{node.op}' {wanted}, found {found}", node)
+                return None
+            fill(operand, operand_type)
+        return result or operand_type
 
     def visit_call(self, node):
         expected = node.symbol.param_types
@@ -230,7 +332,9 @@ class TypeChecker(Visitor):
             self.error(f"cannot convert to {target}, only to int or float", node)
             return None
         source = "int" if target == "float" else "float"
-        if found is not None and found != source:
+        if open_types(node.operand):
+            fill(node.operand, source)   # float(?) trazi int, int(?) trazi float
+        elif found is not None and found != source:
             self.error(f"operand of '{target}(...)' must be {source}, found {found}", node)
         return target
 
