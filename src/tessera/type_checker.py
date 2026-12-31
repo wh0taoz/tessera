@@ -341,7 +341,11 @@ class TypeChecker(Visitor):
 
 def analyze(program):
     """Cela semanticka analiza: prvo imena, pa tipovi ako su imena u redu."""
-    return resolve(program) or TypeChecker().check(program)
+    try:
+        return resolve(program) or TypeChecker().check(program)
+    except RecursionError:
+        # Zbir od nekoliko stotina sabiraka parser procita petljom, ali je stablo duboko.
+        return [SemanticError("program is nested too deeply", program)]
 
 
 # Pokretanje iz terminala: python -m tessera.type_checker examples/bad/mixedType.tsr

@@ -6,6 +6,10 @@ from tessera.tokens import TokenType, Token, KEYWORDS, SINGLE_CHAR_TOKENS, TWO_C
 class LexError(Exception):
     pass
 
+#samo 0-9; str.isdigit prihvata i znakove kao sto je ², koje int() ne ume da procita
+def is_digit(ch):
+    return "0" <= ch <= "9"
+
 class Lexer:
     #inicijalizuje pocetne vrednosti pozicije, reda i kolone
     def __init__(self, source):
@@ -52,16 +56,16 @@ class Lexer:
                 self.advance() #ignorisemo whitespace
                 continue
 
-            if ch.isdigit(): #provera za int i float literale
+            if is_digit(ch): #provera za int i float literale
                 line = self.line
                 column = self.column
                 start = self.pos
-                while self.current().isdigit():
+                while is_digit(self.current()):
                     self.advance()
                 kind = TokenType.INT_LIT
-                if self.current() == '.' and self.peek().isdigit():
+                if self.current() == '.' and is_digit(self.peek()):
                     self.advance()
-                    while self.current().isdigit():
+                    while is_digit(self.current()):
                         self.advance()
                     kind = TokenType.FLOAT_LIT
                 tokens.append(Token(kind, self.source[start:self.pos], line, column))

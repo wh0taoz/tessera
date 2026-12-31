@@ -8,9 +8,7 @@ version = "0.1.0"
 description = "Type-directed guessing of holes in programs"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = [
-    "lark>=1.1.9",
-]
+dependencies = []
 
 [project.optional-dependencies]
 dev = [
@@ -41,6 +39,3 @@ python_version = "3.11"
 strict = true
 files = ["src/tessera"]
 
-[[tool.mypy.overrides]]
-module = "lark.*"
-ignore_missing_imports = true

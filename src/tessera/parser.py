@@ -423,7 +423,12 @@ class Parser:
 
 def parse(source):
     """Precica: tekst programa -> stablo (Program)."""
-    return Parser(Lexer(source).tokenize()).parse_program()
+    parser = Parser(Lexer(source).tokenize())
+    try:
+        return parser.parse_program()
+    except RecursionError:
+        # Npr. stotine zagrada jedna u drugoj: rekurzivni spust potrosi Python stek.
+        raise ParseError("program is nested too deeply", parser.peek()) from None
 
 
 # Pokretanje iz terminala: python src/tessera/parser.py examples/ok/max.tsr
